@@ -22,7 +22,7 @@ public class ManutencaoService {
     private final OficinaRepository oficinaRepository;
 
     //Adicionar uma manutenção
-    public void addManutencao(Manutencao manutencao){
+    public void postManutencao(Manutencao manutencao){
         if (!veiculoRepository.existsById(manutencao.getVeiculo().getId())){
             throw new VehicleNotFound("Veiculo não encontrado");
         } else if (manutencao.getOficina() != null){
@@ -41,8 +41,8 @@ public class ManutencaoService {
 
     //Deletar manutenção
     public void deleteManutencao(Long id){
-        getManutencao(id);
-        manutencaoRepository.deleteById(id);
+        Manutencao exist = getManutencao(id);
+        manutencaoRepository.deleteById(exist.getId());
     }
 
     //Atualizar manutenção

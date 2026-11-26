@@ -14,7 +14,7 @@ public class MotoristaService {
     private final MotoristaRepository repository;
 
     //Adicionar um motorista.
-    public void addDriver(Motorista driver){
+    public void postDriver(Motorista driver){
         if (repository.existsByCpf(driver.getCpf())){
             throw new CPFAlreadyExists("Este CPF já foi cadastrado");
         } else if (repository.existsByNumeroCnh(driver.getNumeroCnh())){
@@ -26,11 +26,8 @@ public class MotoristaService {
 
     //Deletar um motorista.
     public void deleteDriver(Long id){
-        if (repository.existsById(id)){
-            repository.deleteById(id);
-        } else {
-            throw new NonExistentDriver("Motorista não encontrado");
-        }
+        Motorista exist = getMotorista(id);
+        repository.deleteById(exist.getId());
     }
 
     //Consultar Motorista

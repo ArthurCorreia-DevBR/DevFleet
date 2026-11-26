@@ -14,7 +14,7 @@ public class OficinaService {
     private final OficinaRepository oficinaRepository;
 
     //Adicionando uma oficina.
-    public void addOficina(Oficina oficina){
+    public void postOficina(Oficina oficina){
         //CNPJ já cadastrado
         if (oficinaRepository.existsByCnpj(oficina.getCnpj())){
             throw new CNPJAlreadyRegistered("Este CNPJ já foi utilizado");
@@ -43,8 +43,8 @@ public class OficinaService {
 
     //Deletar Oficina
     public void deleteOficina(Long id){
-        getOficina(id);
-        oficinaRepository.deleteById(id);
+        Oficina exist = getOficina(id);
+        oficinaRepository.deleteById(exist.getId());
     }
 
     //Atualizar Oficina

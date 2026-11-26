@@ -24,7 +24,7 @@ public class ViagemService {
     private final VeiculoRepository veiculoRepository;
 
     //Criar uma viagem.
-    public void addViagem(Viagem viagem){
+    public void postViagem(Viagem viagem){
         if (viagem.getDestino() == null || viagem.getOrigem() == null ||
                     viagem.getPrevisaoChegada() == null || viagem.getDataHoraPartida() == null ||
                     viagem.getStatus() == null || viagem.getMotorista() == null ||
@@ -49,8 +49,8 @@ public class ViagemService {
 
     //Deletar viagem
     public void deleteViagem(Long id){
-        getViagem(id);
-        viagemRepository.deleteById(id);
+        Viagem exist = getViagem(id);
+        viagemRepository.deleteById(exist.getId());
     }
 
     //Atualizar viagem

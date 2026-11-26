@@ -14,7 +14,7 @@ public class VeiculoService {
     public final VeiculoRepository veiculoRepository;
 
     //Adicionar um carro
-    public void addCar(Veiculo veiculo){
+    public void postCar(Veiculo veiculo){
         if (veiculoRepository.existsByPlaca(veiculo.getPlaca())){
             throw new VehicleAlreadyExistsException("Está placa já foi cadastrada");
         }
