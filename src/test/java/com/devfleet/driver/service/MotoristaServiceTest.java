@@ -36,7 +36,7 @@ class MotoristaServiceTest {
                 .thenReturn(false);
 
         // Act: executar o método
-        motoristaService.addDriver(motorista);
+        motoristaService.postDriver(motorista);
 
         // Assert: verificar o comportamento
         verify(motoristaRepository).saveAndFlush(motorista);
