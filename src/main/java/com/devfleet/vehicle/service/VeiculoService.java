@@ -1,8 +1,11 @@
 package com.devfleet.vehicle.service;
 
+import com.devfleet.vehicle.dto.VeiculoRequestDTO;
+import com.devfleet.vehicle.dto.VeiculoResponseDTO;
 import com.devfleet.vehicle.entity.Veiculo;
 import com.devfleet.vehicle.exceptions.VehicleAlreadyExistsException;
 import com.devfleet.vehicle.exceptions.VehicleNotFound;
+import com.devfleet.vehicle.mapper.VeiculoMapper;
 import com.devfleet.vehicle.repository.VeiculoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,38 +15,42 @@ import org.springframework.stereotype.Service;
 public class VeiculoService {
 
     public final VeiculoRepository veiculoRepository;
+    private final VeiculoMapper veiculoMapper;
 
     //Adicionar um carro
-    public void postCar(Veiculo veiculo){
-        if (veiculoRepository.existsByPlaca(veiculo.getPlaca())){
+    public void postCar(VeiculoRequestDTO veiculoDTO){
+        if (veiculoRepository.existsByPlaca(veiculoDTO.placa())){
             throw new VehicleAlreadyExistsException("Está placa já foi cadastrada");
         }
+        Veiculo veiculo = veiculoMapper.toEntity(veiculoDTO);
         veiculoRepository.saveAndFlush(veiculo);
     }
 
 
     //Consultar veiculo
-    public Veiculo getVehicle(Long id){
-        return veiculoRepository.findById(id).orElseThrow(() ->
+    public VeiculoResponseDTO getVehicle(Long id){
+        Veiculo veiculo = veiculoRepository.findById(id).orElseThrow(() ->
                 new VehicleNotFound("Veículo não encontrado"));
+
+        return veiculoMapper.toResponse(veiculo);
     }
 
     //Deletar veiculo.
     public void deleteVehicle(Long id){
-        Veiculo veiculo = getVehicle(id);
-        veiculoRepository.deleteById(veiculo.getId());
+        VeiculoResponseDTO veiculo = getVehicle(id);
+        veiculoRepository.deleteById(veiculo.id());
     }
 
     // Atualizar Veículo
-    public void attVehicle(Long id, Veiculo veiculo) {
+    public void attVehicle(Long id, VeiculoRequestDTO veiculo) {
 
         // Consumindo informações do veículo antigo.
         Veiculo oldVehicle = veiculoRepository.findById(id).orElseThrow(() ->
                 new VehicleNotFound("Veículo não encontrado"));
 
         // Define qual placa será utilizada na atualização.
-        String placaAtualizada = veiculo.getPlaca() != null ?
-                veiculo.getPlaca() : oldVehicle.getPlaca();
+        String placaAtualizada = veiculo.placa() != null ?
+                veiculo.placa() : oldVehicle.getPlaca();
 
         // Valida se existe a mesma placa em outro veículo.
         if (veiculoRepository.existsByPlacaAndIdNot(
@@ -63,10 +70,10 @@ public class VeiculoService {
         Veiculo newVehicle = Veiculo.builder()
                 .id(oldVehicle.getId())
                 .placa(placaAtualizada)
-                .quilometragemAtual(veiculo.getQuilometragemAtual() != null ?
-                        veiculo.getQuilometragemAtual() : oldVehicle.getQuilometragemAtual())
-                .status(veiculo.getStatus() != null ?
-                        veiculo.getStatus() : oldVehicle.getStatus())
+                .quilometragemAtual(veiculo.quilometragemAtual() != null ?
+                        veiculo.quilometragemAtual() : oldVehicle.getQuilometragemAtual())
+                .status(veiculo.statusVeiculo() != null ?
+                        veiculo.statusVeiculo() : oldVehicle.getStatus())
                 .marca(oldVehicle.getMarca())
                 .modelo(oldVehicle.getModelo())
                 .anoFabricacao(oldVehicle.getAnoFabricacao())
