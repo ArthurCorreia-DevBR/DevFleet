@@ -1,5 +1,8 @@
 package com.devfleet.driver.service;
 
+import com.devfleet.driver.dto.MotoristaRequestDTO;
+import com.devfleet.driver.dto.MotoristaResponseDTO;
+import com.devfleet.driver.dto.mapper.DriverMapper;
 import com.devfleet.driver.entity.Motorista;
 import com.devfleet.driver.exception.*;
 import com.devfleet.driver.repository.MotoristaRepository;
@@ -12,60 +15,65 @@ public class MotoristaService {
 
     //Injeção de dependência
     private final MotoristaRepository repository;
+    private final DriverMapper driverMapper;
 
     //Adicionar um motorista.
-    public void postDriver(Motorista driver){
-        if (repository.existsByCpf(driver.getCpf())){
+    public void postDriver(MotoristaRequestDTO driver){
+        if (repository.existsByCpf(driver.cpf())){
             throw new CPFAlreadyExists("Este CPF já foi cadastrado");
-        } else if (repository.existsByNumeroCnh(driver.getNumeroCnh())){
+        } else if (repository.existsByNumeroCnh(driver.numeroCnh())){
             throw new DriverLicenseNumberAlreadyExists("Número de CNH já registrado");
         } else {
-            repository.saveAndFlush(driver);
+            Motorista motorista = driverMapper.toEntity(driver);
+            repository.saveAndFlush(motorista);
         }
     }
 
     //Deletar um motorista.
     public void deleteDriver(Long id){
-        Motorista exist = getMotorista(id);
-        repository.deleteById(exist.getId());
+        MotoristaResponseDTO exist = getMotorista(id);
+        repository.deleteById(exist.id());
     }
 
     //Consultar Motorista
-    public Motorista getMotorista(Long id){
-        return repository.findById(id).orElseThrow(
+    public MotoristaResponseDTO getMotorista(Long id){
+        Motorista motorista = repository.findById(id).orElseThrow(
                 () -> new NonExistentDriver("Motorista não encontrado")
         );
+
+        return driverMapper.toResponse(motorista);
+
     }
 
 
     //Atualizar Motorista
-    public void attMotorista(Long id, Motorista newDriver) {
+    public void attMotorista(Long id, MotoristaRequestDTO newDriver) {
         Motorista antigo = repository.findById(id).orElseThrow(()
                 -> new NonExistentDriver("Motorista não encontrado"));
 
-        if (newDriver.getNumeroCnh() != null &&
-                !newDriver.getNumeroCnh().equals(antigo.getNumeroCnh())) {
+        if (newDriver.numeroCnh() != null &&
+                !newDriver.numeroCnh().equals(antigo.getNumeroCnh())) {
             throw new DifferentRegistrationNumberException(
                     "O número da CNH está divergindo do documento original"
             );
-        } else if(newDriver.getCpf() != null){
-            if (!newDriver.getCpf().equals(antigo.getCpf())){
+        } else if(newDriver.cpf() != null){
+            if (!newDriver.cpf().equals(antigo.getCpf())){
             throw new CPFCannotBeChanged("O CPF não pode ser alterado");
             }
         }
             Motorista newUpdate = Motorista.builder()
                     .id(antigo.getId())
-                    .nome(newDriver.getNome() != null ?
-                            newDriver.getNome() : antigo.getNome())
+                    .nome(newDriver.nome() != null ?
+                            newDriver.nome() : antigo.getNome())
                     .cpf(antigo.getCpf())
-                    .categoriaCnh(newDriver.getCategoriaCnh() != null ?
-                            newDriver.getCategoriaCnh() : antigo.getCategoriaCnh())
-                    .validadeCnh(newDriver.getValidadeCnh() != null ?
-                            newDriver.getValidadeCnh() : antigo.getValidadeCnh())
-                    .status(newDriver.getStatus() != null ?
-                            newDriver.getStatus() : antigo.getStatus())
-                    .telefone(newDriver.getTelefone() != null ?
-                            newDriver.getTelefone() : antigo.getTelefone())
+                    .categoriaCnh(newDriver.categoriaCnh() != null ?
+                            newDriver.categoriaCnh() : antigo.getCategoriaCnh())
+                    .validadeCnh(newDriver.validadeCnh() != null ?
+                            newDriver.validadeCnh() : antigo.getValidadeCnh())
+                    .status(newDriver.statusMotorista() != null ?
+                            newDriver.statusMotorista() : antigo.getStatus())
+                    .telefone(newDriver.telefone() != null ?
+                            newDriver.telefone() : antigo.getTelefone())
                     .numeroCnh(antigo.getNumeroCnh())
                     .build();
 
