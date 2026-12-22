@@ -5,7 +5,7 @@ import com.devfleet.vehicle.dto.VeiculoResponseDTO;
 import com.devfleet.vehicle.entity.Veiculo;
 import com.devfleet.vehicle.exceptions.VehicleAlreadyExistsException;
 import com.devfleet.vehicle.exceptions.VehicleNotFound;
-import com.devfleet.vehicle.mapper.VeiculoMapper;
+import com.devfleet.vehicle.dto.mapper.VeiculoMapper;
 import com.devfleet.vehicle.repository.VeiculoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

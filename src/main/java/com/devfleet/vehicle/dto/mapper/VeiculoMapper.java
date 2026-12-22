@@ -1,4 +1,4 @@
-package com.devfleet.vehicle.mapper;
+package com.devfleet.vehicle.dto.mapper;
 
 import com.devfleet.vehicle.dto.VeiculoRequestDTO;
 import com.devfleet.vehicle.dto.VeiculoResponseDTO;
