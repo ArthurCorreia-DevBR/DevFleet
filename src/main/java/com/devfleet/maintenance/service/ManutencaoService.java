@@ -3,6 +3,7 @@ package com.devfleet.maintenance.service;
 import com.devfleet.maintenance.entity.Manutencao;
 import com.devfleet.maintenance.exceptions.MaintenanceNotFound;
 import com.devfleet.maintenance.repository.ManutencaoRepository;
+import com.devfleet.trip.dto.mapper.ViagemMapper;
 import com.devfleet.vehicle.exceptions.VehicleNotFound;
 import com.devfleet.vehicle.repository.VeiculoRepository;
 import com.devfleet.workshop.exceptions.WorkShopNotFound;
