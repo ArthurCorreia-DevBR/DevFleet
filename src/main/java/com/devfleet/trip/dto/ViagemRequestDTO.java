@@ -1,10 +1,12 @@
 package com.devfleet.trip.dto;
 
 import com.devfleet.trip.enums.StatusViagem;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDateTime;
 
-public record ViagemRequestDTO(String origem,
-                               String destino,
+public record ViagemRequestDTO(@Size(max = 150) String origem,
+                               @Size(max = 150) String destino,
                                LocalDateTime dataHoraPrevistaPartida,
                                LocalDateTime dataHoraPartida,
                                LocalDateTime previsaoChegada,
