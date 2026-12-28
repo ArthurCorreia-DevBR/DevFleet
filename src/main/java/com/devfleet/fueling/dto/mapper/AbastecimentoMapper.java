@@ -3,12 +3,13 @@ package com.devfleet.fueling.dto.mapper;
 import com.devfleet.fueling.dto.AbastecimentoRequestDTO;
 import com.devfleet.fueling.dto.AbastecimentoResponseDTO;
 import com.devfleet.fueling.entity.Abastecimento;
+import com.devfleet.vehicle.entity.Veiculo;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AbastecimentoMapper {
 
-    public Abastecimento toEntity(AbastecimentoRequestDTO abastecimentoRequestDTO){
+    public Abastecimento toEntity(AbastecimentoRequestDTO abastecimentoRequestDTO, Veiculo veiculo){
 
         Abastecimento abastecimentoEntity = new Abastecimento(null ,
                 abastecimentoRequestDTO.dataHoraAbastecimento(),
@@ -17,7 +18,7 @@ public class AbastecimentoMapper {
                 abastecimentoRequestDTO.precoPorLitro(),
                 abastecimentoRequestDTO.quilometragem(),
                 abastecimentoRequestDTO.posto(),
-                abastecimentoRequestDTO.veiculo());
+                veiculo);
 
         return abastecimentoEntity;
     }
@@ -31,7 +32,7 @@ public class AbastecimentoMapper {
                 abastecimentoEntity.getPrecoPorLitro(),
                 abastecimentoEntity.getQuilometragem(),
                 abastecimentoEntity.getPosto(),
-                abastecimentoEntity.getVeiculo());
+                abastecimentoEntity.getVeiculo().getId());
 
         return abastecimentoResponseDTO;
     }
