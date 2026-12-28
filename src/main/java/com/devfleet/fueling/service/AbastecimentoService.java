@@ -1,9 +1,13 @@
 package com.devfleet.fueling.service;
 
+import com.devfleet.fueling.dto.AbastecimentoRequestDTO;
+import com.devfleet.fueling.dto.AbastecimentoResponseDTO;
+import com.devfleet.fueling.dto.mapper.AbastecimentoMapper;
 import com.devfleet.fueling.entity.Abastecimento;
 import com.devfleet.fueling.exceptions.RefuelingNotFound;
 import com.devfleet.fueling.repository.AbastecimentoRepository;
 import com.devfleet.trip.exception.RequiredField;
+import com.devfleet.vehicle.entity.Veiculo;
 import com.devfleet.vehicle.exceptions.VehicleNotFound;
 import com.devfleet.vehicle.repository.VeiculoRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,33 +22,38 @@ public class AbastecimentoService {
 
     private final AbastecimentoRepository abastecimentoRepository;
 
+    private final AbastecimentoMapper abastecimentoMapper;
+
     //adicionar um abastecimento
-    public void postAbastecimento(Abastecimento abastecimento){
-        if (abastecimento.getDataHoraAbastecimento() == null || abastecimento.getTipoCombustivel() == null ||
-            abastecimento.getQuantidadeLitros() == null || abastecimento.getPrecoPorLitro() == null ||
-            abastecimento.getQuilometragem() == null || abastecimento.getVeiculo() == null){
+    public void postAbastecimento(AbastecimentoRequestDTO abastecimentoRequestDTO){
+        if (abastecimentoRequestDTO.dataHoraAbastecimento() == null || abastecimentoRequestDTO.tipoCombustivel() == null ||
+            abastecimentoRequestDTO.quantidadeLitros() == null || abastecimentoRequestDTO.precoPorLitro() == null ||
+            abastecimentoRequestDTO.quilometragem() == null || abastecimentoRequestDTO.veiculoId() == null){
             throw new RequiredField("Error: Verifique os campos obrigatórios");
         }
-        else if (!veiculoRepository.existsById(abastecimento.getVeiculo().getId())){
-            throw new VehicleNotFound("Error: Veículo não encontrado");
-        }
-        abastecimentoRepository.saveAndFlush(abastecimento);
+
+        Veiculo veiculo = veiculoRepository.findById(abastecimentoRequestDTO.veiculoId()).orElseThrow(() ->
+                new VehicleNotFound("Veículo não encontrado"));
+
+        abastecimentoRepository.saveAndFlush(abastecimentoMapper.toEntity(abastecimentoRequestDTO, veiculo));
     }
 
     //Consultar abastecimento
-    public Abastecimento getAbastecimento(Long id){
-        return abastecimentoRepository.findById(id).orElseThrow(()
+    public AbastecimentoResponseDTO getAbastecimento(Long id){
+        Abastecimento abastecimentoEntity = abastecimentoRepository.findById(id).orElseThrow(()
                 -> new RefuelingNotFound("Error: Abastecimento não encontrado"));
+
+        return abastecimentoMapper.toResponse(abastecimentoEntity);
     }
 
     //Deletar abastecimento
     public void deleteAbastecimento(Long id){
-        Abastecimento exist = getAbastecimento(id);
-        abastecimentoRepository.deleteById(exist.getId());
+        AbastecimentoResponseDTO exist = getAbastecimento(id);
+        abastecimentoRepository.deleteById(exist.id());
     }
 
     //Atualizar abastecimento
-    public void putAbastecimento(Long id, Abastecimento abastecimento){
+    public AbastecimentoResponseDTO putAbastecimento(Long id, AbastecimentoRequestDTO abastecimento){
         //Consumindo abastecimento antigo.
         Abastecimento abastecimentoAntigo = abastecimentoRepository.findById(id).orElseThrow(()
                 -> new RefuelingNotFound("Abastecimento não encontrado"));
@@ -57,21 +66,23 @@ public class AbastecimentoService {
                 * Veículo.
                 */
                 .id(abastecimentoAntigo.getId())
-                .dataHoraAbastecimento(abastecimento.getDataHoraAbastecimento() == null ?
-                        abastecimentoAntigo.getDataHoraAbastecimento() : abastecimento.getDataHoraAbastecimento())
-                .tipoCombustivel(abastecimento.getTipoCombustivel() == null ?
-                        abastecimentoAntigo.getTipoCombustivel() : abastecimento.getTipoCombustivel())
-                .quantidadeLitros(abastecimento.getQuantidadeLitros() == null ?
-                        abastecimentoAntigo.getQuantidadeLitros() : abastecimento.getQuantidadeLitros())
-                .precoPorLitro(abastecimento.getPrecoPorLitro() == null ?
-                        abastecimentoAntigo.getPrecoPorLitro() : abastecimento.getPrecoPorLitro())
-                .posto(abastecimento.getPosto() == null ?
-                        abastecimentoAntigo.getPosto() : abastecimento.getPosto())
+                .dataHoraAbastecimento(abastecimento.dataHoraAbastecimento() == null ?
+                        abastecimentoAntigo.getDataHoraAbastecimento() : abastecimento.dataHoraAbastecimento())
+                .tipoCombustivel(abastecimento.tipoCombustivel() == null ?
+                        abastecimentoAntigo.getTipoCombustivel() : abastecimento.tipoCombustivel())
+                .quantidadeLitros(abastecimento.quantidadeLitros() == null ?
+                        abastecimentoAntigo.getQuantidadeLitros() : abastecimento.quantidadeLitros())
+                .precoPorLitro(abastecimento.precoPorLitro() == null ?
+                        abastecimentoAntigo.getPrecoPorLitro() : abastecimento.precoPorLitro())
+                .posto(abastecimento.posto() == null ?
+                        abastecimentoAntigo.getPosto() : abastecimento.posto())
                 .quilometragem(abastecimentoAntigo.getQuilometragem())
                 .veiculo(abastecimentoAntigo.getVeiculo())
                 .build();
 
                 abastecimentoRepository.saveAndFlush(newAbastecimento);
+
+                return abastecimentoMapper.toResponse(newAbastecimento);
     }
 
 }
