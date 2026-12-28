@@ -1,11 +1,16 @@
 package com.devfleet.maintenance.service;
 
+import com.devfleet.maintenance.dto.ManutencaoRequestDTO;
+import com.devfleet.maintenance.dto.ManutencaoResponseDTO;
+import com.devfleet.maintenance.dto.mapper.ManutencaoMapper;
 import com.devfleet.maintenance.entity.Manutencao;
 import com.devfleet.maintenance.exceptions.MaintenanceNotFound;
 import com.devfleet.maintenance.repository.ManutencaoRepository;
 import com.devfleet.trip.dto.mapper.ViagemMapper;
+import com.devfleet.vehicle.entity.Veiculo;
 import com.devfleet.vehicle.exceptions.VehicleNotFound;
 import com.devfleet.vehicle.repository.VeiculoRepository;
+import com.devfleet.workshop.entity.Oficina;
 import com.devfleet.workshop.exceptions.WorkShopNotFound;
 import com.devfleet.workshop.repository.OficinaRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,32 +27,43 @@ public class ManutencaoService {
 
     private final OficinaRepository oficinaRepository;
 
+    private final ManutencaoMapper manutencaoMapper;
+
     //Adicionar uma manutenção
-    public void postManutencao(Manutencao manutencao){
-        if (!veiculoRepository.existsById(manutencao.getVeiculo().getId())){
-            throw new VehicleNotFound("Veiculo não encontrado");
-        } else if (manutencao.getOficina() != null){
-            if (!oficinaRepository.existsById(manutencao.getOficina().getId())){
-                throw new WorkShopNotFound("Oficina não encontrada");
-            }
+    public void postManutencao(ManutencaoRequestDTO manutencao){
+
+        Oficina oficina = null;
+
+        if (manutencao.oficinaId() != null){
+            oficina = oficinaRepository.findById(manutencao.oficinaId()).orElseThrow(() ->
+                    new WorkShopNotFound("Oficina não encontrada"));
         }
-        manutencaoRepository.saveAndFlush(manutencao);
-    }
+
+        Veiculo veiculo = veiculoRepository.findById(manutencao.veiculoId()).orElseThrow(() ->
+                new VehicleNotFound("Veículo não encontrado"));
+
+        Manutencao manutencaoEntity = manutencaoMapper.toEntity(manutencao, veiculo, oficina);
+        manutencaoRepository.saveAndFlush(manutencaoEntity);
+
+        }
+
 
     //Consultar manutenção
-    public Manutencao getManutencao(Long id){
-        return manutencaoRepository.findById(id).orElseThrow(() ->
+    public ManutencaoResponseDTO getManutencao(Long id){
+        Manutencao manutencaoEntity =  manutencaoRepository.findById(id).orElseThrow(() ->
                 new MaintenanceNotFound("Manutenção não encontrada"));
+
+        return manutencaoMapper.toResponse(manutencaoEntity);
     }
 
     //Deletar manutenção
     public void deleteManutencao(Long id){
-        Manutencao exist = getManutencao(id);
-        manutencaoRepository.deleteById(exist.getId());
+        ManutencaoResponseDTO exist = getManutencao(id);
+        manutencaoRepository.deleteById(exist.id());
     }
 
     //Atualizar manutenção
-    public void updateManutencao(Long id, Manutencao manutencao){
+    public void updateManutencao(Long id, ManutencaoRequestDTO manutencao){
         //Consumindo valor antigo
         Manutencao oldManutencao = manutencaoRepository.findById(id).orElseThrow(() ->
                 new MaintenanceNotFound("Manutenção não encontrada"));
@@ -55,23 +71,24 @@ public class ManutencaoService {
         //Builder
         Manutencao newManutencao = Manutencao.builder()
                 .id(oldManutencao.getId())
-                .custo(manutencao.getCusto() != null ?
-                        manutencao.getCusto() : oldManutencao.getCusto())
+                .custo(manutencao.custo() != null ?
+                        manutencao.custo() : oldManutencao.getCusto())
                 .dataAbertura(oldManutencao.getDataAbertura())
-                .dataConclusao(manutencao.getDataConclusao() != null ?
-                        manutencao.getDataConclusao() : oldManutencao.getDataConclusao())
-                .descricao(manutencao.getDescricao() != null ?
-                        manutencao.getDescricao() : oldManutencao.getDescricao())
+                .dataConclusao(manutencao.dataConclusao() != null ?
+                        manutencao.dataConclusao() : oldManutencao.getDataConclusao())
+                .descricao(manutencao.descricao() != null ?
+                        manutencao.descricao() : oldManutencao.getDescricao())
                 .oficina(oldManutencao.getOficina())
-                .quilometragem(manutencao.getQuilometragem() != null ?
-                        manutencao.getQuilometragem() : oldManutencao.getQuilometragem())
-                .statusManutencao(manutencao.getStatusManutencao() != null ?
-                        manutencao.getStatusManutencao() : oldManutencao.getStatusManutencao())
-                .tipoManutencao(manutencao.getTipoManutencao() != null ?
-                        manutencao.getTipoManutencao() : oldManutencao.getTipoManutencao())
+                .quilometragem(manutencao.quilometragem() != null ?
+                        manutencao.quilometragem() : oldManutencao.getQuilometragem())
+                .statusManutencao(manutencao.statusManutencao() != null ?
+                        manutencao.statusManutencao() : oldManutencao.getStatusManutencao())
+                .tipoManutencao(manutencao.tipoManutencao() != null ?
+                        manutencao.tipoManutencao() : oldManutencao.getTipoManutencao())
                 .veiculo(oldManutencao.getVeiculo())
                 .build();
 
         manutencaoRepository.saveAndFlush(newManutencao);
     }
 }
+
