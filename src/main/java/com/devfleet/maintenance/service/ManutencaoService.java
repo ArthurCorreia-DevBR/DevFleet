@@ -63,7 +63,7 @@ public class ManutencaoService {
     }
 
     //Atualizar manutenção
-    public void updateManutencao(Long id, ManutencaoRequestDTO manutencao){
+    public ManutencaoResponseDTO putManutencao(Long id, ManutencaoRequestDTO manutencao){
         //Consumindo valor antigo
         Manutencao oldManutencao = manutencaoRepository.findById(id).orElseThrow(() ->
                 new MaintenanceNotFound("Manutenção não encontrada"));
@@ -89,6 +89,7 @@ public class ManutencaoService {
                 .build();
 
         manutencaoRepository.saveAndFlush(newManutencao);
+        return manutencaoMapper.toResponse(newManutencao);
     }
 }
 

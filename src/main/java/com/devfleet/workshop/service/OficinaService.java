@@ -56,7 +56,7 @@ public class OficinaService {
     }
 
     //Atualizar Oficina
-    public OficinaResponseDTO updateOficina(Long id, OficinaRequestDTO oficina){
+    public OficinaResponseDTO putOficina(Long id, OficinaRequestDTO oficina){
 
         //Consumindo oficina antiga.
         Oficina oldOficina = oficinaRepository.findById(id).orElseThrow(() ->
@@ -78,7 +78,6 @@ public class OficinaService {
                 .build();
 
         oficinaRepository.saveAndFlush(newOficina);
-
         return oficinaMapper.toResponse(newOficina);
     }
 

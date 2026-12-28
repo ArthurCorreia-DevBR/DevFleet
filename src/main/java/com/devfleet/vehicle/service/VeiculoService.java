@@ -42,7 +42,7 @@ public class VeiculoService {
     }
 
     // Atualizar Veículo
-    public void attVehicle(Long id, VeiculoRequestDTO veiculo) {
+    public VeiculoResponseDTO putVehicle(Long id, VeiculoRequestDTO veiculo) {
 
         // Consumindo informações do veículo antigo.
         Veiculo oldVehicle = veiculoRepository.findById(id).orElseThrow(() ->
@@ -81,6 +81,7 @@ public class VeiculoService {
                 .build();
 
         veiculoRepository.saveAndFlush(newVehicle);
+        return veiculoMapper.toResponse(newVehicle);
     }
 
 

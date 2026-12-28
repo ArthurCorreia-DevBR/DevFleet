@@ -76,7 +76,7 @@ public class ViagemService {
     }
 
     //Atualizar viagem
-    public void updateViagem(Long id, ViagemRequestDTO viagem){
+    public ViagemResponseDTO putViagem(Long id, ViagemRequestDTO viagem){
         //Consumir viagem antiga
         Viagem viagemAntiga = viagemRepository.findById(id).orElseThrow(() ->
                 new TripNotFound("Viagem não encontrada"));
@@ -112,6 +112,7 @@ public class ViagemService {
                 .build();
 
         viagemRepository.saveAndFlush(newViagem);
+        return viagemMapper.toResponse(newViagem);
     }
 
 }

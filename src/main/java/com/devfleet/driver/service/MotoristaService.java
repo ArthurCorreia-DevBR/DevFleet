@@ -47,7 +47,7 @@ public class MotoristaService {
 
 
     //Atualizar Motorista
-    public void attMotorista(Long id, MotoristaRequestDTO newDriver) {
+    public MotoristaResponseDTO putMotorista(Long id, MotoristaRequestDTO newDriver) {
         Motorista antigo = repository.findById(id).orElseThrow(()
                 -> new NonExistentDriver("Motorista não encontrado"));
 
@@ -78,6 +78,6 @@ public class MotoristaService {
                     .build();
 
             repository.saveAndFlush(newUpdate);
-
+            return driverMapper.toResponse(newUpdate);
     }
 }
