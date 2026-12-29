@@ -19,26 +19,30 @@ public class OficinaService {
     private final OficinaMapper oficinaMapper;
 
     //Adicionando uma oficina.
-    public void postOficina(OficinaRequestDTO oficina){
+    public OficinaResponseDTO postOficina(OficinaRequestDTO oficinaDTO){
         //CNPJ já cadastrado
-        if (oficinaRepository.existsByCnpj(oficina.cnpj())){
+        if (oficinaRepository.existsByCnpj(oficinaDTO.cnpj())){
             throw new CNPJAlreadyRegistered("Este CNPJ já foi utilizado");
         }
         //Campo "nome" vazio
-        else if (oficina.nome() == null || oficina.nome().isBlank()) {
+        else if (oficinaDTO.nome() == null || oficinaDTO.nome().isBlank()) {
             throw new NameRequired("O campo 'nome' deve ser informado");
         }
         //Nome com mais de 120 caracteres
-        else if (oficina.nome().length() > 120){
+        else if (oficinaDTO.nome().length() > 120){
             throw new NameTooLong("O campo 'nome' não pode ultrapassar 120 caracteres");
         }
         //Ou Email ou telefone obrigatórios
-        else if ((oficina.email() == null || oficina.email().isBlank()) &&
-                (oficina.telefone() == null || oficina.telefone().isBlank())){
+        else if ((oficinaDTO.email() == null || oficinaDTO.email().isBlank()) &&
+                (oficinaDTO.telefone() == null || oficinaDTO.telefone().isBlank())){
             throw new PhoneOrEmailRequire("Você deve escolher entre telefone e e-mail");
         }
 
-        oficinaRepository.saveAndFlush(oficinaMapper.toEntity(oficina));
+        Oficina oficinaEntity = oficinaMapper.toEntity(oficinaDTO);
+
+        oficinaRepository.saveAndFlush(oficinaEntity);
+
+        return oficinaMapper.toResponse(oficinaEntity);
     }
 
     //Consultar Oficina
