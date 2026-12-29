@@ -18,7 +18,7 @@ public class MotoristaService {
     private final DriverMapper driverMapper;
 
     //Adicionar um motorista.
-    public void postDriver(MotoristaRequestDTO driver){
+    public MotoristaResponseDTO postDriver(MotoristaRequestDTO driver){
         if (repository.existsByCpf(driver.cpf())){
             throw new CPFAlreadyExists("Este CPF já foi cadastrado");
         } else if (repository.existsByNumeroCnh(driver.numeroCnh())){
@@ -26,6 +26,7 @@ public class MotoristaService {
         } else {
             Motorista motorista = driverMapper.toEntity(driver);
             repository.saveAndFlush(motorista);
+            return driverMapper.toResponse(motorista);
         }
     }
 
