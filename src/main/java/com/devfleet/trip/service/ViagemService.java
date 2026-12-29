@@ -31,7 +31,7 @@ public class ViagemService {
     private final ViagemMapper viagemMapper;
 
     //Criar uma viagem.
-    public void postViagem(ViagemRequestDTO viagem) {
+    public ViagemResponseDTO postViagem(ViagemRequestDTO viagem) {
         // Validar campos obrigatórios.
         if (viagem.destino() == null || viagem.origem() == null ||
                 viagem.dataHoraPrevistaPartida() == null ||
@@ -59,6 +59,7 @@ public class ViagemService {
         Viagem viagemEntity = viagemMapper.toEntity(viagem, motorista, veiculo);
 
         viagemRepository.saveAndFlush(viagemEntity);
+        return viagemMapper.toResponse(viagemEntity);
     }
 
     //Consultar(get) viagem
