@@ -30,7 +30,7 @@ public class ManutencaoService {
     private final ManutencaoMapper manutencaoMapper;
 
     //Adicionar uma manutenção
-    public void postManutencao(ManutencaoRequestDTO manutencao){
+    public ManutencaoResponseDTO postManutencao(ManutencaoRequestDTO manutencao){
 
         Oficina oficina = null;
 
@@ -44,7 +44,7 @@ public class ManutencaoService {
 
         Manutencao manutencaoEntity = manutencaoMapper.toEntity(manutencao, veiculo, oficina);
         manutencaoRepository.saveAndFlush(manutencaoEntity);
-
+        return manutencaoMapper.toResponse(manutencaoEntity);
         }
 
 
