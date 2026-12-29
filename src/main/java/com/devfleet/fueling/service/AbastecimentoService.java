@@ -25,7 +25,7 @@ public class AbastecimentoService {
     private final AbastecimentoMapper abastecimentoMapper;
 
     //adicionar um abastecimento
-    public void postAbastecimento(AbastecimentoRequestDTO abastecimentoRequestDTO){
+    public AbastecimentoResponseDTO postAbastecimento(AbastecimentoRequestDTO abastecimentoRequestDTO){
         if (abastecimentoRequestDTO.dataHoraAbastecimento() == null || abastecimentoRequestDTO.tipoCombustivel() == null ||
             abastecimentoRequestDTO.quantidadeLitros() == null || abastecimentoRequestDTO.precoPorLitro() == null ||
             abastecimentoRequestDTO.quilometragem() == null || abastecimentoRequestDTO.veiculoId() == null){
@@ -35,7 +35,11 @@ public class AbastecimentoService {
         Veiculo veiculo = veiculoRepository.findById(abastecimentoRequestDTO.veiculoId()).orElseThrow(() ->
                 new VehicleNotFound("Veículo não encontrado"));
 
-        abastecimentoRepository.saveAndFlush(abastecimentoMapper.toEntity(abastecimentoRequestDTO, veiculo));
+        Abastecimento abastecimentoEntity = abastecimentoMapper.toEntity(abastecimentoRequestDTO, veiculo);
+
+        abastecimentoRepository.saveAndFlush(abastecimentoEntity);
+
+        return abastecimentoMapper.toResponse(abastecimentoEntity);
     }
 
     //Consultar abastecimento
