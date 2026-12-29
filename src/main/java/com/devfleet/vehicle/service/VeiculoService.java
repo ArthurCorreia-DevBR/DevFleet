@@ -18,12 +18,13 @@ public class VeiculoService {
     private final VeiculoMapper veiculoMapper;
 
     //Adicionar um carro
-    public void postCar(VeiculoRequestDTO veiculoDTO){
+    public VeiculoResponseDTO postCar(VeiculoRequestDTO veiculoDTO){
         if (veiculoRepository.existsByPlaca(veiculoDTO.placa())){
             throw new VehicleAlreadyExistsException("Está placa já foi cadastrada");
         }
         Veiculo veiculo = veiculoMapper.toEntity(veiculoDTO);
         veiculoRepository.saveAndFlush(veiculo);
+        return veiculoMapper.toResponse(veiculo);
     }
 
 
